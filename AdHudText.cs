@@ -176,6 +176,30 @@ public static class AdHudFormat
 	public static string UnescapeHtml(string text) =>
 		text.Replace("&lt;", "<").Replace("&gt;", ">").Replace("&quot;", "\"").Replace("&amp;", "&");
 
+	/// <summary>
+	/// AD_HUD_GLYPHS: arrows and pointers the game font has no glyph for, as ASCII. Panorama draws a missing
+	/// glyph from Noto Sans Symbols, whose ascent is much taller than Stratum2's, and the whole Label's baseline
+	/// drops with it: the text sinks under its 18px line and its lower half is cut. Seen on "Bind respawn ➜ type
+	/// in console" (2026-12-04). An emoji presentation selector after the arrow goes too.
+	/// </summary>
+	private static readonly (Regex Pattern, string Ascii)[] GlyphTable =
+	[
+		(new Regex("[↔⇔⟷⟺][︎️]?", RegexOptions.CultureInvariant), "<->"),
+		(new Regex("[←⇐⇦⟵⟸⬅][︎️]?", RegexOptions.CultureInvariant), "<-"),
+		(new Regex("[→⇒⇨⟶⟹⮕➔-➯➱-➾][︎️]?", RegexOptions.CultureInvariant), "->"),
+		(new Regex("[▶▷▸▹►][︎️]?", RegexOptions.CultureInvariant), ">"),
+		(new Regex("[◀◁◂◃◄][︎️]?", RegexOptions.CultureInvariant), "<"),
+	];
+
+	/// <summary>adHudGlyphs: the text with <see cref="GlyphTable"/> swapped in, plain for the title or escaped for the label HTML.</summary>
+	public static string Glyphs(string text, bool escaped)
+	{
+		foreach (var (pattern, ascii) in GlyphTable)
+			text = pattern.Replace(text, escaped ? EscapeHtml(ascii) : ascii);
+
+		return text;
+	}
+
 	/// <summary>sanitizeAdHudHtml: keeps only the tags Panorama's label would take. A filter, not a parser.</summary>
 	public static string Sanitize(string html) =>
 		AnyTag.Replace(html, m =>
@@ -215,7 +239,7 @@ public static class AdHudFormat
 		var withVars = Variable.Replace(text, m => variables.TryGetValue(m.Groups[1].Value, out var v) ? v : m.Value);
 
 		if (html)
-			return Sanitize(withVars);
+			return Glyphs(Sanitize(withVars), escaped: true);
 
 		var output = EscapeHtml(withVars);
 
@@ -239,7 +263,7 @@ public static class AdHudFormat
 		if (open)
 			output += "</font>";
 
-		return output;
+		return Glyphs(output, escaped: true);
 	}
 }
 
@@ -338,7 +362,7 @@ public static class AdHudLayout
 		var pieces = Parse(html);
 
 		// The title is plain text on the website too; only {VARIABLES} are filled in
-		var title = style.Title == null ? "" : ReplaceVariables(style.Title, variables).Trim();
+		var title = style.Title == null ? "" : AdHudFormat.Glyphs(ReplaceVariables(style.Title, variables), escaped: false).Trim();
 
 		var rtl = FirstStrongIsRtl(title.Length > 0 ? [new AdHudPiece(title, default, false), .. pieces] : pieces);
 
