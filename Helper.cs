@@ -36,6 +36,7 @@ public partial class AdvertisementsCore
 
 		// No id yet (or none at all): only the ads for every server
 		List<int> serverGroups = serverId > 0 ? GetServerGroups(serverId) : [];
+		g_ServerGroups = serverGroups;
 
 		// Global: both servers and groups are unset → show everywhere
 		string globalCondition = "(`servers` IS NULL OR `servers` = '') AND (`groups` IS NULL OR `groups` = '')";

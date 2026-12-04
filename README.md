@@ -87,7 +87,8 @@ or newer.
 "Hud": {
   "Enabled": true,
   "WaitForFreezeEnd": true,
-  "IntervalSeconds": 20
+  "IntervalSeconds": 20,
+  "GroupIntervalSeconds": { "14": 180 }
 }
 ```
 
@@ -96,6 +97,9 @@ or newer.
 - `IntervalSeconds` - seconds between HUD ads. They have their own rotation and timer, next to `Timer` for chat
   and center ads, so a chat line and a strip can come at the same moment. A tick that finds the last strip still
   on screen is skipped. With the strip off, HUD ads print in chat on the `Timer` rotation instead.
+- `GroupIntervalSeconds` - optional, `IntervalSeconds` for one server group's servers, keyed by the
+  `sa_servers_groups` id. A server in more than one listed group takes the longest. Read with the ads, so it
+  applies once the server's id is known.
 
 ## Credits
 

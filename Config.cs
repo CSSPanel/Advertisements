@@ -37,4 +37,9 @@ public class AdvertisementHudConfig
 	/// chat line and a strip can show at the same moment.</summary>
 	[JsonPropertyName("IntervalSeconds")]
 	public float IntervalSeconds { get; set; } = 20;
+
+	/// <summary>Seconds between HUD ads on one server group's servers, in place of IntervalSeconds, keyed by the
+	/// group's `sa_servers_groups` id: { "14": 180 }. A server in more than one listed group takes the longest.</summary>
+	[JsonPropertyName("GroupIntervalSeconds")]
+	public Dictionary<int, float> GroupIntervalSeconds { get; set; } = [];
 }

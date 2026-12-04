@@ -38,6 +38,9 @@ public partial class AdvertisementsCore
 
 	private const float DefaultHudInterval = 20f;
 
+	/// <summary>This server's `sa_servers_groups` ids, from the last FetchAdvertisements. Empty until the id is known.</summary>
+	private List<int> g_ServerGroups = [];
+
 	private bool HudOn => Config.Hud.Enabled && g_Hud is { Enabled: true };
 
 	private void HudLoad()
@@ -77,8 +80,24 @@ public partial class AdvertisementsCore
 		if (g_HudAdvertisementsList.Count == 0)
 			return;
 
-		var interval = Config.Hud.IntervalSeconds > 0 ? Config.Hud.IntervalSeconds : DefaultHudInterval;
-		hudTimer = AddTimer(Math.Max(1f, interval), Timer_HudAdvertisements, TimerFlags.REPEAT);
+		var interval = Math.Max(1f, HudIntervalSeconds());
+		Log($"HUD ads every {interval}s");
+		hudTimer = AddTimer(interval, Timer_HudAdvertisements, TimerFlags.REPEAT);
+	}
+
+	/// <summary>Hud.GroupIntervalSeconds for a group this server is in (the longest if several), else
+	/// Hud.IntervalSeconds.</summary>
+	private float HudIntervalSeconds()
+	{
+		float group = 0;
+		foreach (var groupId in g_ServerGroups)
+			if (Config.Hud.GroupIntervalSeconds.TryGetValue(groupId, out var seconds) && seconds > group)
+				group = seconds;
+
+		if (group > 0)
+			return group;
+
+		return Config.Hud.IntervalSeconds > 0 ? Config.Hud.IntervalSeconds : DefaultHudInterval;
 	}
 
 	private void Timer_HudAdvertisements()
